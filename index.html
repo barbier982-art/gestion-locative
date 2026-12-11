@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mon Gestionnaire Locatif</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#14263a;--ink2:#4a5c6e;--line:#e2e6ec;--bg:#f4f6f9;--card:#fff;--gold:#b8912f;--ok:#1f8a56;--warn:#b26a00;--bad:#b3261e}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45}
+header.topbar{background:var(--ink);color:#fff;padding:16px 18px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:20}
+.brand{font-weight:700;font-size:17px;letter-spacing:.2px;line-height:1.2}
+.brand span{display:block;font-weight:400;font-size:12px;opacity:.7;margin-top:2px;letter-spacing:.3px}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line);padding:8px 12px;position:sticky;top:0;z-index:19;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{white-space:nowrap;border:0;background:transparent;color:var(--ink2);font-size:14px;font-weight:600;padding:8px 12px;border-radius:999px;cursor:pointer}
+nav.tabs button.active{background:var(--ink);color:#fff}
+main{max-width:980px;margin:0 auto;padding:18px 14px 90px}
+h1{font-size:22px;margin:4px 0 14px}
+h2{font-size:17px;margin:22px 0 10px}
+h3{font-size:15px;margin:0 0 6px}
+p{margin:0 0 10px}
+.muted{color:var(--ink2);font-size:13.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.grid{display:grid;gap:12px}
+@media(min-width:700px){.grid.two{grid-template-columns:1fr 1fr}.grid.three{grid-template-columns:repeat(3,1fr)}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:14.5px;font-weight:600;padding:10px 14px;border-radius:10px;cursor:pointer;text-decoration:none}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#fff}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--ink2);padding:6px 8px}
+.btn.danger{color:var(--bad);border-color:#f0c9c6}
+.btn.sm{padding:7px 10px;font-size:13px;border-radius:8px}
+.btn:active{transform:translateY(1px)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.spread{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.badge{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:4px 8px;border-radius:999px;background:#eef1f5;color:var(--ink2)}
+.badge.ok{background:#e5f4ec;color:var(--ok)}
+.badge.warn{background:#fdf1dd;color:var(--warn)}
+.badge.bad{background:#fbe9e8;color:var(--bad)}
+.pill{font-size:12px;padding:3px 8px;border-radius:999px;background:#f0f2f6;color:var(--ink2)}
+.alert{display:flex;gap:10px;border-left:4px solid var(--warn);background:#fffaf1;padding:12px 14px;border-radius:10px;margin-bottom:10px;font-size:14.5px}
+.alert.bad{border-color:var(--bad);background:#fff6f5}
+.alert.ok{border-color:var(--ok);background:#f4fbf7}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.kpi b{display:block;font-size:22px;margin-top:2px}
+.kpi span{font-size:12.5px;color:var(--ink2);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+label{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin:0 0 4px}
+input,select,textarea{width:100%;font-family:inherit;font-size:15px;color:var(--ink);background:#fff;border:1px solid #ccd3dc;border-radius:9px;padding:10px 11px;margin-bottom:12px}
+input:focus,select:focus,textarea:focus{outline:2px solid #cfd9e6;border-color:#9fb2c7}
+textarea{min-height:80px;resize:vertical}
+.field-row{display:grid;gap:0 12px}
+@media(min-width:600px){.field-row.two{grid-template-columns:1fr 1fr}.field-row.three{grid-template-columns:1fr 1fr 1fr}}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink2)}
+tr:last-child td{border-bottom:0}
+.tbl-wrap{overflow-x:auto}
+#modal{position:fixed;inset:0;background:rgba(18,30,45,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center;padding:0}
+@media(min-width:700px){#modal{align-items:center;padding:24px}}
+#modal.hidden{display:none}
+.modal-box{background:#fff;width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 18px 26px}
+@media(min-width:700px){.modal-box{border-radius:16px}}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.modal-head h2{margin:0;font-size:18px}
+.close{border:0;background:#eef1f5;border-radius:50%;width:32px;height:32px;font-size:18px;line-height:1;cursor:pointer;color:var(--ink2)}
+.empty{text-align:center;padding:28px 12px;color:var(--ink2);font-size:14.5px}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:8px}
+.photo{position:relative;border-radius:9px;overflow:hidden;border:1px solid var(--line);background:#f0f2f6;aspect-ratio:1}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo button{position:absolute;top:3px;right:3px;border:0;background:rgba(18,30,45,.72);color:#fff;width:22px;height:22px;border-radius:50%;font-size:12px;line-height:1;cursor:pointer}
+.rooms{display:grid;gap:10px}
+.room{border:1px solid var(--line);border-radius:12px;padding:12px}
+.room h4{margin:0 0 8px;font-size:14.5px}
+.doc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 20px;font-family:Georgia,"Times New Roman",serif;font-size:13.5px;line-height:1.6;white-space:normal;color:#1a1a1a}
+.doc h2{font-family:inherit;text-align:center;font-size:17px;margin:0 0 4px;letter-spacing:.5px}
+.doc h3{font-family:inherit;font-size:13.5px;margin:16px 0 4px;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid #ddd;padding-bottom:3px}
+.doc .sep{height:1px;background:#ddd;margin:14px 0}
+.doc table{font-size:12.5px}
+.doc td,.doc th{border-bottom:1px solid #eee;padding:5px 4px}
+.doc .sign{display:flex;gap:20px;margin-top:26px}
+.doc .sign div{flex:1;border-top:1px solid #999;padding-top:6px;font-size:12px}
+.doc .note{font-size:11.5px;color:#555;margin-top:18px;border-top:1px dashed #ccc;padding-top:8px}
+#printArea{display:none}
+@media print{
+ body{background:#fff}
+ #app,nav.tabs,#modal{display:none!important}
+ #printArea{display:block;padding:0;margin:0}
+ #printArea .doc{border:0;border-radius:0;padding:0;font-size:12pt}
+ @page{margin:16mm}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">Mon Gestionnaire Locatif<span id="brandSub">Appartements du Mans</span></div>
+    <button class="btn gold sm" data-act="new-dossier">+ Locataire</button>
+  </header>
+  <nav class="tabs" id="tabs">
+    <button data-tab="dash" class="active">Tableau de bord</button>
+    <button data-tab="biens">Mes biens</button>
+    <button data-tab="dossiers">Locataires</button>
+    <button data-tab="edl">États des lieux</button>
+    <button data-tab="revenus">Revenus</button>
+    <button data-tab="reglages">Réglages</button>
+  </nav>
+  <main id="main"></main>
+</div>
+<div id="modal" class="hidden"><div class="modal-box" id="modalBox"></div></div>
+<div id="printArea"></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='gl_data_v2';
+var state={tab:'dash',route:null,data:null};
+
+function pad(n){return (n<10?'0':'')+n;}
+function uid(){return Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-3);}
+function todayISO(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function parseD(s){if(!s)return null;var p=String(s).split('-');return new Date(Number(p[0]),Number(p[1])-1,Number(p[2]));}
+function isoD(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function daysBetween(a,b){if(!a||!b)return 0;return Math.round((parseD(b)-parseD(a))/86400000);}
+function addMonths(s,n){var d=parseD(s);if(!d)return s;var day=d.getDate();d.setMonth(d.getMonth()+n);if(d.getDate()<day)d.setDate(0);return isoD(d);}
+function eur(n){var v=Number(n);if(isNaN(v))v=0;return v.toLocaleString('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:2});}
+function num(v){var x=parseFloat(String(v).replace(',','.'));return isNaN(x)?0:x;}
+function fmtD(s){var d=parseD(s);if(!d)return '—';return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'});}
+function fmtDS(s){var d=parseD(s);if(!d)return '—';return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'});}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function nl2br(s){return esc(s).replace(/\n/g,'<br>');}
+function cap(s){s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1);}
+function monthKeyLabel(k){var p=k.split('-');var d=new Date(Number(p[0]),Number(p[1])-1,1);return d.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});}
+function monthsBetween(a,b){var out=[];if(!a)return out;var s=parseD(a);var e=b?parseD(b):parseD(todayISO());var y=s.getFullYear(),m=s.getMonth(),ey=e.getFullYear(),em=e.getMonth(),g=0;while((y<ey||(y===ey&&m<=em))&&g<240){out.push(y+'-'+pad(m+1));m++;if(m>11){m=0;y++;}g++;}return out;}
+
+function defaultData(){
+ return {version:2,
+  proprietaire:{nom:'',adresse:'',tel:'',email:'',iban:'',ville:'Le Mans'},
+  biens:[
+   {id:'b1',nom:'Le Charmant',adresse:'Le Mans',type:'T2',surface:'',loyerMois:0,charges:0,prixNuit:90,caution:550,notes:''},
+   {id:'b2',nom:"L'Étoile",adresse:'Le Mans',type:'Studio',surface:'',loyerMois:0,charges:0,prixNuit:65,caution:400,notes:''},
+   {id:'b3',nom:'Le Voyage',adresse:'Le Mans',type:'Studio',surface:'',loyerMois:0,charges:0,prixNuit:65,caution:400,notes:''}
+  ],
+  dossiers:[]};
+}
+function load(){
+ try{var raw=localStorage.getItem(KEY);if(!raw){state.data=defaultData();return;}var d=JSON.parse(raw);state.data=mergeDefaults(d);}catch(e){state.data=defaultData();}
+}
+function mergeDefaults(d){
+ var dd=defaultData();
+ if(!d||typeof d!=='object')return dd;
+ if(!d.proprietaire)d.proprietaire=dd.proprietaire;
+ if(!Array.isArray(d.biens)||!d.biens.length)d.biens=dd.biens;
+ if(!Array.isArray(d.dossiers))d.dossiers=[];
+ d.dossiers.forEach(function(x){if(!x.paiements)x.paiements={};if(!x.edl)x.edl={};});
+ return d;
+}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(state.data));return true;}
+ catch(e){alert("La mémoire du navigateur est pleine (photos trop nombreuses). Exportez une sauvegarde puis supprimez d'anciennes photos.");return false;}
+}
+function D(){return state.data;}
+function getBien(id){var a=D().biens.filter(function(b){return b.id===id;});return a.length?a[0]:null;}
+function getDossier(id){var a=D().dossiers.filter(function(x){return x.id===id;});return a.length?a[0]:null;}
+function typeLabel(t){return t==='sejour'?'Séjour courte durée':(t==='mobilite'?'Bail mobilité':(t==='meuble'?'Bail meublé':'—'));}
+function typeShort(t){return t==='sejour'?'Séjour':(t==='mobilite'?'Mobilité':(t==='meuble'?'Meublé':'—'));}
+function computeType(d,f){var n=daysBetween(d,f);if(!(n>0))return 'sejour';if(n<=31)return 'sejour';if(n<=304)return 'mobilite';return 'meuble';}
+function isActive(x){var t=todayISO();return !!x.debut && x.debut<=t && (!x.fin||x.fin>=t) && x.statut!=='clos';}
+function monthlyAmount(x){return num(x.loyer)+num(x.charges);}
+function totalSejour(x){return num(x.loyer);}
+function dossierTitle(x){return ((x.prenom||'')+' '+(x.nom||'')).trim()||'Locataire sans nom';}
+function ownerName(){return D().proprietaire.nom||'[votre nom]';}
+
+function alerts(){
+ var out=[];var t=todayISO();
+ D().dossiers.forEach(function(x){
+  if(x.statut==='clos')return;
+  var b=getBien(x.bienId);var bn=b?b.nom:'Logement';
+  if(x.type==='mobilite'&&x.fin){
+   var left=daysBetween(t,x.fin);
+   if(left<0)out.push({lvl:'bad',txt:'<b>'+bn+'</b> — le bail mobilité de '+esc(dossierTitle(x))+' s\'est terminé le '+fmtD(x.fin)+'. Bail non renouvelable : prévoir l\'état des lieux de sortie et la restitution du solde.'});
+   else if(left<=21)out.push({lvl:'warn',txt:'<b>'+bn+'</b> — bail mobilité de '+esc(dossierTitle(x))+' jusqu\'au '+fmtD(x.fin)+' ('+left+' jours). Il ne se reconduit pas : proposer un bail meublé si le locataire reste.'});
+  } else if(x.type==='meuble'&&x.fin){
+   var l2=daysBetween(t,x.fin);
+   if(l2<0)out.push({lvl:'bad',txt:'<b>'+bn+'</b> — le bail meublé de '+esc(dossierTitle(x))+' est arrivé à échéance le '+fmtD(x.fin)+' : renouvellement ou congé à formaliser.'});
+   else if(l2<=60)out.push({lvl:'warn',txt:'<b>'+bn+'</b> — échéance du bail meublé de '+esc(dossierTitle(x))+' le '+fmtD(x.fin)+' ('+l2+' jours).'});
+  } else if(x.type==='sejour'&&x.fin){
+   var l3=daysBetween(x.fin,t);
+   if(l3>=0&&l3<=10&&!x.edlSortieFaite)out.push({lvl:'warn',txt:'<b>'+bn+'</b> — séjour de '+esc(dossierTitle(x))+' terminé le '+fmtD(x.fin)+' : état des lieux de sortie puis caution à restituer sous 7 jours.'});
+  }
+  if(!x.contratOk&&isActive(x))out.push({lvl:'warn',txt:'<b>'+bn+'</b> — le contrat de '+esc(dossierTitle(x))+' n\'a pas encore été généré.'});
+  if(x.assurance==='non'&&(x.type==='mobilite'||x.type==='meuble'))out.push({lvl:'warn',txt:'<b>'+bn+'</b> — attestation d\'assurance habitation manquante pour '+esc(dossierTitle(x))+' (obligatoire).'});
+ });
+ var unpaid=[];
+ if(t>=todayISO()){/* noop */}
+ D().dossiers.forEach(function(x){
+  if(x.statut==='clos'||x.type==='sejour')return;
+  var mk=t.slice(0,7);
+  if(x.debut&&x.debut.slice(0,7)<=mk&&(!x.fin||x.fin.slice(0,7)>=mk)){
+   if(!(x.paiements&&x.paiements[mk]&&x.paiements[mk].paid))unpaid.push(dossierTitle(x));
+  }
+ });
+ if(unpaid.length)out.push({lvl:'warn',txt:'<b>Loyer du mois non pointé</b> — '+unpaid.join(', ')+'. Ouvrez Revenus pour marquer le paiement.'});
+ return out;
+}
+
+function go(tab){state.tab=tab;state.route=null;render();window.scrollTo(0,0);}
+function openRoute(r){state.route=r;render();window.scrollTo(0,0);}
+
+function render(){
+ var m=document.getElementById('main');
+ var r=state.route;
+ document.querySelectorAll('#tabs button').forEach(function(b){b.classList.toggle('active',!r&&b.getAttribute('data-tab')===state.tab);});
+ try{
+  if(!r){if(state.tab==='dash')m.innerHTML=viewDash();else if(state.tab==='biens')m.innerHTML=viewBiens();else if(state.tab==='dossiers')m.innerHTML=viewDossiers();else if(state.tab==='edl')m.innerHTML=viewEdlList();else if(state.tab==='revenus')m.innerHTML=viewRevenus();else m.innerHTML=viewReglages();}
+  else if(r.name==='dossier')m.innerHTML=viewDossier(r.id);
+  else if(r.name==='contrat')m.innerHTML=viewContrat(r.id);
+  else if(r.name==='edl')m.innerHTML=viewEdl(r.id,r.kind);
+  else if(r.name==='quittances')m.innerHTML=viewQuittances(r.id);
+  else m.innerHTML=viewDash();
+ }catch(e){m.innerHTML='<div class="card"><h3>Erreur d\'affichage</h3><p class="muted">'+esc(e.message)+'</p></div>';}
+ var sub=document.getElementById('brandSub');
+ if(sub)sub.textContent=D().proprietaire.ville?('Gestion locative · '+D().proprietaire.ville):'Gestion locative';
+}
+
+function openModal(html){var box=document.getElementById('modalBox');box.innerHTML=html;document.getElementById('modal').classList.remove('hidden');}
+function closeModal(){document.getElementById('modal').classList.add('hidden');document.getElementById('modalBox').innerHTML='';}
+function printHTML(html){document.getElementById('printArea').innerHTML=html;setTimeout(function(){window.print();},60);}
+
+function viewDash(){
+ var t=todayISO();var mk=t.slice(0,7);
+ var actifs=D().dossiers.filter(isActive);
+ var encaisse=0,attendu=0;
+ D().dossiers.forEach(function(x){
+  if(x.statut==='clos')return;
+  if(x.type==='sejour'){
+   if(x.debut&&x.debut.slice(0,7)===mk){attendu+=totalSejour(x);if(x.paiements&&x.paiements.sejour&&x.paiements.sejour.paid)encaisse+=totalSejour(x);}
+  }else{
+   if(x.debut&&x.debut.slice(0,7)<=mk&&(!x.fin||x.fin.slice(0,7)>=mk)){attendu+=monthlyAmount(x);if(x.paiements&&x.paiements[mk]&&x.paiements[mk].paid)encaisse+=monthlyAmount(x);}
+  }
+ });
+ var al=alerts();
+ var h='<h1>Tableau de bord</h1>';
+ if(!D().proprietaire.nom){h+='<div class="alert"><div><b>Première utilisation</b> — renseignez vos coordonnées dans <b>Réglages</b> : elles apparaîtront sur les contrats et les quittances. Puis ajoutez vos locataires.</div></div>';}
+ h+='<div class="grid three" style="margin-bottom:16px">';
+ h+='<div class="kpi"><span>Biens</span><b>'+D().biens.length+'</b></div>';
+ h+='<div class="kpi"><span>Locataires en cours</span><b>'+actifs.length+'</b></div>';
+ h+='<div class="kpi"><span>Encaissé ce mois</span><b>'+eur(encaisse)+'</b><div class="muted" style="font-size:12.5px">sur '+eur(attendu)+' attendus</div></div>';
+ h+='</div>';
+ if(al.length){
+  h+='<h2>À traiter</h2>';
+  al.slice(0,8).forEach(function(a){h+='<div class="alert '+(a.lvl==='bad'?'bad':'')+'"><div>'+a.txt+'</div></div>';});
+ }else{
+  h+='<div class="alert ok"><div>Rien à signaler : tous les contrats sont à jour et les loyers du mois sont pointés.</div></div>';
+ }
+ h+='<h2>Mes logements</h2>';
+ h+='<div class="grid two">';
+ D().biens.forEach(function(b){
+  var occ=null;
+  D().dossiers.forEach(function(x){if(x.bienId===b.id&&isActive(x))occ=x;});
+  h+='<div class="card"><div class="spread"><div><h3>'+esc(b.nom)+'</h3><div class="muted">'+esc(b.type||'')+(b.surface?' · '+esc(b.surface)+' m²':'')+'</div></div>';
+  h+='<span class="badge '+(occ?'ok':'')+'">'+(occ?'Occupé':'Libre')+'</span></div>';
+  h+='<div class="muted" style="margin-top:8px">';
+  if(occ){h+=esc(dossierTitle(occ))+' · '+typeShort(occ.type)+' jusqu\'au '+fmtDS(occ.fin||'');}
+  else{h+='Aucun locataire en cours';}
+  h+='</div><div class="row" style="margin-top:12px">';
+  h+='<button class="btn sm" data-act="new-dossier" data-bien="'+b.id+'">Ajouter un locataire</button>';
+  h+='<button class="btn sm ghost" data-act="edit-bien" data-id="'+b.id+'">Modifier</button>';
+  h+='</div></div>';
+ });
+ h+='</div>';
+ return h;
+}
+
+function viewBiens(){
+ var h='<h1>Mes biens</h1>';
+ h+='<p class="muted">Les loyers mensuels et les surfaces servent de base aux contrats et aux quittances.</p>';
+ D().biens.forEach(function(b){
+  h+='<div class="card"><div class="spread"><div><h3>'+esc(b.nom)+'</h3><div class="muted">'+esc(b.adresse||'')+'</div></div><button class="btn sm ghost" data-act="edit-bien" data-id="'+b.id+'">Modifier</button></div>';
+  h+='<div class="tbl-wrap"><table style="margin-top:10px"><tr><th>Type</th><th>Surface</th><th>Loyer / mois</th><th>Charges</th><th>Nuit</th><th>Caution</th></tr>';
+  h+='<tr><td>'+esc(b.type||'—')+'</td><td>'+(b.surface?esc(b.surface)+' m²':'—')+'</td><td>'+(num(b.loyerMois)?eur(num(b.loyerMois)):'à renseigner')+'</td><td>'+(num(b.charges)?eur(num(b.charges)):'—')+'</td><td>'+(num(b.prixNuit)?eur(num(b.prixNuit)):'—')+'</td><td>'+(num(b.caution)?eur(num(b.caution)):'—')+'</td></tr></table></div>';
+  h+='</div>';
+ });
+ h+='<button class="btn primary" data-act="edit-bien" data-id="">+ Ajouter un bien</button>';
+ return h;
+}
+
+function bienForm(id){
+ var b=id?getBien(id):{id:'',nom:'',adresse:'',type:'Studio',surface:'',loyerMois:'',charges:'',prixNuit:'',caution:'',notes:''};
+ if(!b)b={id:'',nom:'',adresse:'',type:'Studio',surface:'',loyerMois:'',charges:'',prixNuit:'',caution:'',notes:''};
+ var h='<div class="modal-head"><h2>'+(id?'Modifier le bien':'Nouveau bien')+'</h2><button class="close" data-act="close-modal">×</button></div>';
+ h+='<form data-form="bien"><input type="hidden" name="id" value="'+esc(b.id)+'">';
+ h+='<label>Nom du logement</label><input name="nom" required value="'+esc(b.nom)+'" placeholder="Le Charmant">';
+ h+='<label>Adresse</label><input name="adresse" value="'+esc(b.adresse)+'" placeholder="12 rue ... , Le Mans">';
+ h+='<div class="field-row two"><div><label>Type</label><input name="type" value="'+esc(b.type)+'" placeholder="Studio ou T2"></div><div><label>Surface (m²)</label><input name="surface" inputmode="decimal" value="'+esc(b.surface)+'"></div></div>';
+ h+='<div class="field-row two"><div><label>Loyer mensuel (€)</label><input name="loyerMois" inputmode="decimal" value="'+esc(b.loyerMois)+'" placeholder="620"></div><div><label>Charges mensuelles (€)</label><input name="charges" inputmode="decimal" value="'+esc(b.charges)+'" placeholder="60"></div></div>';
+ h+='<div class="field-row two"><div><label>Prix par nuit (€)</label><input name="prixNuit" inputmode="decimal" value="'+esc(b.prixNuit)+'" placeholder="65"></div><div><label>Caution habituelle (€)</label><input name="caution" inputmode="decimal" value="'+esc(b.caution)+'" placeholder="400"></div></div>';
+ h+='<label>Notes</label><textarea name="notes" placeholder="Digicode, compteur, particularités...">'+esc(b.notes)+'</textarea>';
+ h+='<div class="row"><button class="btn primary" type="submit">Enregistrer</button>'+(id?'<button class="btn danger sm" type="button" data-act="del-bien" data-id="'+b.id+'">Supprimer</button>':'')+'</div>';
+ h+='</form>';
+ return h;
+}
+
+function viewDossiers(){
+ var t=todayISO();
+ var enc=D().dossiers.filter(function(x){return isActive(x);});
+ var fut=D().dossiers.filter(function(x){return x.debut>t&&x.statut!=='clos';});
+ var pas=D().dossiers.filter(function(x){return !isActive(x)&&!(x.debut>t)||x.statut==='clos';});
+ var h='<h1>Locataires</h1>';
+ h+='<div class="row" style="margin-bottom:14px"><button class="btn primary" data-act="new-dossier">+ Nouveau locataire</button></div>';
+ function list(arr,title){
+  if(!arr.length)return '';
+  var s='<h2>'+title+'</h2>';
+  arr.forEach(function(x){
+   var b=getBien(x.bienId);
+   s+='<div class="card" data-act="open-dossier" data-id="'+x.id+'" style="cursor:pointer"><div class="spread"><div><h3>'+esc(dossierTitle(x))+'</h3><div class="muted">'+esc(b?b.nom:'—')+' · '+fmtDS(x.debut)+' → '+fmtDS(x.fin)+'</div></div><div style="text-align:right"><span class="badge">'+typeShort(x.type)+'</span><div class="muted" style="margin-top:6px">'+(x.type==='sejour'?eur(totalSejour(x))+' le séjour':eur(monthlyAmount(x))+' / mois')+'</div></div></div></div>';
+  });
+  return s;
+ }
+ h+=list(enc,'En cours');
+ h+=list(fut,'À venir');
+ h+=list(pas,'Terminés');
+ if(!D().dossiers.length)h+='<div class="card empty">Aucun locataire enregistré. Commencez par « Nouveau locataire » : je choisis automatiquement le bon contrat selon les dates.</div>';
+ return h;
+}
+
+function dossierForm(id,presetBien){
+ var t=todayISO();
+ var x=id?getDossier(id):{id:'',bienId:presetBien||(D().biens[0]?D().biens[0].id:''),nom:'',prenom:'',email:'',tel:'',adresse:'',debut:t,fin:'',type:'',loyer:'',charges:'',depot:'',occupants:1,motif:'',assurance:'',notes:''};
+ if(!x)return '<div class="card">Locataire introuvable.</div>';
+ var h='<div class="modal-head"><h2>'+(id?'Modifier le locataire':'Nouveau locataire')+'</h2><button class="close" data-act="close-modal">×</button></div>';
+ h+='<form data-form="dossier"><input type="hidden" name="id" value="'+esc(x.id)+'">';
+ h+='<label>Logement</label><select name="bienId">';
+ D().biens.forEach(function(b){h+='<option value="'+b.id+'"'+(b.id===x.bienId?' selected':'')+'>'+esc(b.nom)+'</option>';});
+ h+='</select>';
+ h+='<div class="field-row two"><div><label>Nom</label><input name="nom" required value="'+esc(x.nom)+'"></div><div><label>Prénom</label><input name="prenom" value="'+esc(x.prenom)+'"></div></div>';
+ h+='<div class="field-row two"><div><label>E-mail</label><input name="email" type="email" value="'+esc(x.email)+'"></div><div><label>Téléphone</label><input name="tel" value="'+esc(x.tel)+'"></div></div>';
+ h+='<label>Adresse actuelle</label><input name="adresse" value="'+esc(x.adresse)+'">';
+ h+='<div class="field-row two"><div><label>Arrivée</label><input name="debut" type="date" value="'+esc(x.debut)+'" required></div><div><label>Départ / fin de bail</label><input name="fin" type="date" value="'+esc(x.fin)+'"></div></div>';
+ h+='<label>Type de contrat</label><select name="type" id="typeSelect">';
+ h+='<option value="">Automatique (selon les dates)</option>';
+ ['sejour','mobilite','meuble'].forEach(function(tp){h+='<option value="'+tp+'"'+(x.type===tp?' selected':'')+'>'+typeLabel(tp)+'</option>';});
+ h+='</select><div class="muted" id="typeHint" style="margin:-6px 0 12px"></div>';
+ h+='<div class="field-row two"><div><label>Loyer ou prix du séjour (€)</label><input name="loyer" inputmode="decimal" value="'+esc(x.loyer)+'"></div><div><label>Charges mensuelles (€)</label><input name="charges" inputmode="decimal" value="'+esc(x.charges)+'"></div></div>';
+ h+='<div class="field-row two"><div><label>Dépôt de garantie (€)</label><input name="depot" inputmode="decimal" value="'+esc(x.depot)+'" placeholder="0 en bail mobilité"></div><div><label>Occupants</label><input name="occupants" inputmode="numeric" value="'+esc(x.occupants)+'"></div></div>';
+ h+='<label>Motif de la mobilité (bail mobilité uniquement)</label><select name="motif"><option value="">—</option>';
+ ['Formation professionnelle','Études supérieures','Stage','Engagement de volontariat','Activité professionnelle temporaire','Mission professionnelle'].forEach(function(m){h+='<option'+(x.motif===m?' selected':'')+'>'+m+'</option>';});
+ h+='</select>';
+ h+='<label>Assurance habitation</label><select name="assurance"><option value=""'+(!x.assurance?' selected':'')+'>Non reçue</option><option value="oui"'+(x.assurance==='oui'?' selected':'')+'>Attestation reçue</option></select>';
+ h+='<label>Notes</label><textarea name="notes">'+esc(x.notes)+'</textarea>';
+ h+='<div class="row"><button class="btn primary" type="submit">Enregistrer</button>'+(id?'<button class="btn danger sm" type="button" data-act="del-dossier" data-id="'+x.id+'">Supprimer</button>':'')+'</div>';
+ h+='</form>';
+ return h;
+}
+
+function viewDossier(id){
+ var x=getDossier(id);if(!x)return '<div class="card">Locataire introuvable.</div>';
+ var b=getBien(x.bienId);
+ var h='<button class="btn ghost sm" data-act="tab" data-tab="dossiers">← Tous les locataires</button>';
+ h+='<h1>'+esc(dossierTitle(x))+'</h1>';
+ h+='<div class="row" style="margin-bottom:12px"><span class="badge">'+typeLabel(x.type)+'</span>'+(x.statut==='clos'?'<span class="badge bad">Clôturé</span>':'<span class="badge ok">En cours</span>')+'</div>';
+ h+='<div class="card"><div class="tbl-wrap"><table>';
+ h+='<tr><th>Logement</th><td>'+esc(b?b.nom:'—')+(b&&b.adresse?' · '+esc(b.adresse):'')+'</td></tr>';
+ h+='<tr><th>Période</th><td>'+fmtD(x.debut)+' → '+(x.fin?fmtD(x.fin):'indéterminée')+(x.debut&&x.fin?' · <span class="muted">'+daysBetween(x.debut,x.fin)+' jours</span>':'')+'</td></tr>';
+ h+='<tr><th>'+(x.type==='sejour'?'Prix du séjour':'Loyer')+'</th><td>'+(x.type==='sejour'?eur(totalSejour(x)):eur(num(x.loyer))+' + '+eur(num(x.charges))+' de charges')+'</td></tr>';
+ h+='<tr><th>Dépôt de garantie</th><td>'+(num(x.depot)?eur(num(x.depot)):'aucun'+(x.type==='mobilite'?' (interdit en bail mobilité)':''))+'</td></tr>';
+ h+='<tr><th>Contact</th><td>'+esc(x.email||'—')+'<br>'+esc(x.tel||'—')+'</td></tr>';
+ if(x.motif)h+='<tr><th>Motif</th><td>'+esc(x.motif)+'</td></tr>';
+ if(x.notes)h+='<tr><th>Notes</th><td>'+nl2br(x.notes)+'</td></tr>';
+ h+='</table></div></div>';
+ h+='<h2>Documents</h2><div class="grid two">';
+ h+='<div class="card"><h3>Contrat</h3><p class="muted">'+typeLabel(x.type)+' prêt à imprimer ou à envoyer en PDF.</p><button class="btn primary sm" data-act="contrat" data-id="'+x.id+'">Générer le contrat</button></div>';
+ h+='<div class="card"><h3>État des lieux d\'entrée</h3><p class="muted">'+(x.edlEntreeFaite?'Fait le '+fmtDS(x.edlEntreeDate||''):'À réaliser le jour de l\'arrivée')+'</p><button class="btn sm" data-act="edl" data-id="'+x.id+'" data-kind="entree">Ouvrir</button></div>';
+ h+='<div class="card"><h3>État des lieux de sortie</h3><p class="muted">'+(x.edlSortieFaite?'Fait le '+fmtDS(x.edlSortieDate||''):'À réaliser au départ')+'</p><button class="btn sm" data-act="edl" data-id="'+x.id+'" data-kind="sortie">Ouvrir</button></div>';
+ h+='<div class="card"><h3>Loyers et quittances</h3><p class="muted">'+(x.type==='sejour'?'Reçu de séjour':'Quittances mensuelles')+'</p><button class="btn sm" data-act="quittances" data-id="'+x.id+'">Ouvrir</button></div>';
+ h+='</div>';
+ h+='<div class="row" style="margin-top:18px"><button class="btn" data-act="edit-dossier" data-id="'+x.id+'">Modifier la fiche</button>';
+ if(x.statut!=='clos')h+='<button class="btn danger sm" data-act="close-dossier" data-id="'+x.id+'">Clôturer le dossier</button>';
+ h+='</div>';
+ h+='<div class="muted" style="margin-top:16px;font-size:12.5px">Les documents générés sont des modèles indicatifs à relire avant signature.</div>';
+ return h;
+}
+
+function docHead(){
+ var p=D().proprietaire;
+ return {p:p};
+}
+function partiesBlock(x){
+ var p=D().proprietaire;
+ return '<p><b>Le propriétaire</b> : '+esc(p.nom||'[nom à compléter]')+'<br>'+esc(p.adresse||'[adresse à compléter]')+'<br>Tél. '+esc(p.tel||'—')+' · '+esc(p.email||'—')+'</p>'+
+ '<p><b>Le locataire</b> : '+esc(dossierTitle(x))+'<br>'+esc(x.adresse||'[adresse actuelle]')+'<br>Tél. '+esc(x.tel||'—')+' · '+esc(x.email||'—')+'</p>';
+}
+function bienLine(x){
+ var b=getBien(x.bienId);
+ return '<b>'+esc(b?b.nom:'')+'</b>'+((b&&b.surface)?', d\'une surface d\'environ '+esc(b.surface)+' m²':'')+(b&&b.adresse?', situé '+esc(b.adresse):'');
+}
+function signBlock(x){
+ var p=D().proprietaire;
+ return '<div class="sign"><div>Le propriétaire<br>'+esc(p.nom||'')+'<br><br>Fait à '+esc(p.ville||'')+', le '+fmtDS(todayISO())+'</div><div>Le locataire<br>'+esc(dossierTitle(x))+'<br><br>Lu et approuvé</div></div>';
+}
+function contractHTML(x){
+ var b=getBien(x.bienId);
+ if(!b)return '<div class="doc">Logement introuvable.</div>';
+ var n=daysBetween(x.debut,x.fin);
+ var h='<div class="doc">';
+ if(x.type==='sejour'){
+  h+='<h2>CONTRAT DE LOCATION SAISONNIÈRE</h2><div style="text-align:center;font-size:11.5px;margin-bottom:10px">Logement meublé — location de courte durée</div>';
+  h+='<h3>Entre les soussignés</h3>'+partiesBlock(x);
+  h+='<h3>Article 1 — Objet</h3><p>Le propriétaire loue au locataire le logement meublé '+bienLine(x)+', pour un usage d\'habitation temporaire, capacité de '+esc(x.occupants||1)+' personne(s).</p>';
+  h+='<h3>Article 2 — Durée</h3><p>Du <b>'+fmtD(x.debut)+'</b> au <b>'+fmtD(x.fin)+'</b>, soit <b>'+n+' nuit(s)</b>. Le locataire ne peut se maintenir dans les lieux après le terme sans accord écrit du propriétaire.</p>';
+  h+='<h3>Article 3 — Prix</h3><p>Le prix total du séjour est fixé à <b>'+eur(totalSejour(x))+'</b>, charges et consommations courantes comprises (eau, électricité, chauffage, internet).</p><p>La taxe de séjour, lorsqu\'elle est due, est recouvrée par la plateforme de réservation ou par le propriétaire.</p>';
+  h+='<h3>Article 4 — Caution</h3><p>Un dépôt de garantie de <b>'+eur(num(x.depot))+'</b> est versé à la réservation. Il est restitué dans un délai de sept jours suivant le départ, après état des lieux de sortie et déduction, le cas échéant, des dégradations constatées ou des sommes restant dues.</p>';
+  h+='<h3>Article 5 — Obligations du locataire</h3><p>Le locataire s\'engage à : occuper les lieux en bon père de famille ; ne pas sous-louer ni prêter le logement ; respecter le voisinage et le règlement de l\'immeuble ; ne pas fumer à l\'intérieur ; signaler sans délai tout dégât ; rendre le logement dans l\'état où il l\'a reçu, la vaisselle faite et les poubelles sorties.</p>';
+  h+='<h3>Article 6 — Obligations du propriétaire</h3><p>Le propriétaire remet un logement décent, meublé et équipé, en bon état d\'usage et de propreté, ainsi que les équipements listés à l\'état des lieux.</p>';
+  h+='<h3>Article 7 — État des lieux</h3><p>Un état des lieux contradictoire, avec photographies, est établi à l\'arrivée et au départ. À défaut, le logement est réputé rendu en bon état.</p>';
+  h+='<h3>Article 8 — Annulation</h3><p>Annulation à plus de sept jours de l\'arrivée : remboursement intégral. Entre sept jours et quarante-huit heures : la première nuit reste due. Moins de quarante-huit heures ou non-présentation : le séjour est dû en totalité.</p>';
+  h+='<h3>Article 9 — Litiges</h3><p>Les parties privilégient une solution amiable. À défaut, le tribunal compétent est celui du lieu de situation de l\'immeuble.</p>';
+ } else if(x.type==='mobilite'){
+  h+='<h2>CONTRAT DE LOCATION MEUBLÉE — BAIL MOBILITÉ</h2><div style="text-align:center;font-size:11.5px;margin-bottom:10px">Articles L.126-1 et suivants du code de la construction et de l\'habitation</div>';
+  h+='<h3>Entre les soussignés</h3>'+partiesBlock(x);
+  h+='<h3>Article 1 — Objet</h3><p>Le propriétaire loue au locataire le logement meublé '+bienLine(x)+', composé des pièces décrites à l\'état des lieux, pour une occupation de '+esc(x.occupants||1)+' personne(s).</p>';
+  h+='<h3>Article 2 — Durée</h3><p>Du <b>'+fmtD(x.debut)+'</b> au <b>'+fmtD(x.fin)+'</b>. Le bail mobilité est conclu pour une durée comprise entre un et dix mois. Il ne peut être renouvelé ni faire l\'objet d\'une reconduction tacite.</p>';
+  h+='<h3>Article 3 — Motif de la mobilité</h3><p>Le locataire justifie d\'un motif de mobilité : <b>'+esc(x.motif||'[à préciser]')+'</b>. Il remet au propriétaire, à la signature, tout justificatif utile.</p>';
+  h+='<h3>Article 4 — Loyer</h3><p>Loyer mensuel : <b>'+eur(num(x.loyer))+'</b>. Provisions sur charges : <b>'+eur(num(x.charges))+'</b>. Soit un total de <b>'+eur(monthlyAmount(x))+'</b> par mois, payable d\'avance le '+(esc(x.jourPaie)||'1er')+' de chaque mois.</p>';
+  h+='<h3>Article 5 — Dépôt de garantie</h3><p><b>Aucun dépôt de garantie n\'est exigé</b>, conformément à l\'article L.126-2 du code de la construction et de l\'habitation.</p>';
+  h+='<h3>Article 6 — Charges et réparations</h3><p>Les charges locatives sont récupérées selon les modalités habituelles. Les réparations locatives et l\'entretien courant sont à la charge du locataire.</p>';
+  h+='<h3>Article 7 — Obligations du locataire</h3><p>Payer le loyer et les charges aux termes convenus ; user paisiblement du logement ; ne pas sous-louer ; répondre des dégradations ; restituer le logement en bon état à la fin du bail.</p>';
+  h+='<h3>Article 8 — Assurance</h3><p>Le locataire s\'assure contre les risques locatifs et remet une attestation d\'assurance au propriétaire à la remise des clés.</p>';
+  h+='<h3>Article 9 — Fin du bail et départ anticipé</h3><p>Le bail prend fin à la date convenue, sans reconduction. Tout départ anticipé est formalisé par écrit entre les parties, et les sommes versées d\'avance sont ajustées au prorata de l\'occupation réelle.</p>';
+  h+='<h3>Article 10 — État des lieux</h3><p>Un état des lieux contradictoire, avec photographies, est établi à l\'entrée et à la sortie.</p>';
+  h+='<h3>Article 11 — Litiges</h3><p>Résolution amiable privilégiée ; à défaut, le tribunal du lieu de l\'immeuble.</p>';
+ } else {
+  h+='<h2>CONTRAT DE LOCATION MEUBLÉE</h2><div style="text-align:center;font-size:11.5px;margin-bottom:10px">Location d\'un logement meublé à usage de résidence principale</div>';
+  h+='<h3>Entre les soussignés</h3>'+partiesBlock(x);
+  h+='<h3>Article 1 — Objet</h3><p>Le propriétaire loue au locataire le logement meublé '+bienLine(x)+', pour une occupation de '+esc(x.occupants||1)+' personne(s).</p>';
+  h+='<h3>Article 2 — Durée</h3><p>Du <b>'+fmtD(x.debut)+'</b> au <b>'+fmtD(x.fin)+'</b>, soit une durée de douze mois. Le contrat se renouvelle tacitement pour la même durée, sauf congé donné dans les formes et délais légaux.</p>';
+  h+='<h3>Article 3 — Loyer et charges</h3><p>Loyer mensuel : <b>'+eur(num(x.loyer))+'</b>. Provisions sur charges : <b>'+eur(num(x.charges))+'</b>. Total : <b>'+eur(monthlyAmount(x))+'</b>, payable d\'avance le '+(esc(x.jourPaie)||'1er')+' de chaque mois.</p>';
+  h+='<h3>Article 4 — Dépôt de garantie</h3><p>Dépôt de garantie de <b>'+eur(num(x.depot))+'</b>, soit au maximum un mois de loyer hors charges. Il est restitué dans les deux mois suivant la remise des clés, déduction faite des sommes dues.</p>';
+  h+='<h3>Article 5 — Obligations du locataire</h3><p>Payer le loyer et les charges ; user paisiblement du logement ; ne pas sous-louer sans accord écrit ; répondre des dégradations ; restituer le logement en bon état.</p>';
+  h+='<h3>Article 6 — Assurance</h3><p>Le locataire s\'assure contre les risques locatifs et justifie de cette assurance chaque année.</p>';
+  h+='<h3>Article 7 — Congé</h3><p>Le locataire peut donner congé avec un préavis d\'un mois. Le propriétaire peut donner congé pour reprise, vente ou motif légitime sérieux, avec un préavis de trois mois, par lettre recommandée.</p>';
+  h+='<h3>Article 8 — État des lieux</h3><p>Un état des lieux contradictoire, avec photographies, est établi à l\'entrée et à la sortie.</p>';
+  h+='<h3>Article 9 — Litiges</h3><p>Résolution amiable privilégiée ; à défaut, le tribunal du lieu de l\'immeuble.</p>';
+ }
+ h+='<div class="sep"></div>'+signBlock(x);
+ h+='<p class="note">Modèle indicatif généré le '+fmtDS(todayISO())+'. À relire et à adapter avant signature ; ne remplace pas un conseil juridique.</p>';
+ h+='</div>';
+ return h;
+}
+function viewContrat(id){
+ var x=getDossier(id);if(!x)return '<div class="card">Locataire introuvable.</div>';
+ return '<button class="btn ghost sm" data-act="open-dossier" data-id="'+x.id+'">← '+esc(dossierTitle(x))+'</button>'+
+ '<h1>Contrat · '+typeShort(x.type)+'</h1>'+
+ '<div class="row" style="margin-bottom:12px"><button class="btn primary" data-act="print-contrat" data-id="'+x.id+'">Imprimer / PDF</button><button class="btn" data-act="copy-contrat" data-id="'+x.id+'">Copier le texte</button></div>'+
+ '<div id="docWrap">'+contractHTML(x)+'</div>';
+}
+
+function defaultRooms(b){
+ var t=((b&&b.type)||'').toUpperCase();
+ if(t.indexOf('T2')>=0||t.indexOf('T3')>=0)return ['Entrée','Séjour','Cuisine','Chambre','Salle de bain','WC'];
+ return ['Entrée','Pièce principale','Kitchenette','Salle de bain','WC','Extérieur'];
+}
+function edlData(x,kind){
+ if(!x.edl)x.edl={};
+ if(!x.edl[kind])x.edl[kind]={rooms:{}};
+ var st=x.edl[kind];
+ var rooms=defaultRooms(getBien(x.bienId));
+ rooms.forEach(function(r){if(!st.rooms[r])st.rooms[r]={etat:'Bon',notes:'',photos:[]};});
+ return st;
+}
+function viewEdl(id,kind){
+ var x=getDossier(id);if(!x)return '<div class="card">Locataire introuvable.</div>';
+ var st=edlData(x,kind);
+ var b=getBien(x.bienId);
+ var h='<button class="btn ghost sm" data-act="open-dossier" data-id="'+x.id+'">← '+esc(dossierTitle(x))+'</button>';
+ h+='<h1>État des lieux d\'entrée</h1>'.replace('d\'entrée',kind==='entree'?'d\'entrée':'de sortie');
+ h+='<p class="muted">'+esc(b?b.nom:'')+' · '+esc(dossierTitle(x))+' · '+fmtDS(todayISO())+'. Ajoutez une photo par élément : elles sont compressées et restent dans votre navigateur.</p>';
+ h+='<div class="rooms">';
+ Object.keys(st.rooms).forEach(function(r){
+  var room=st.rooms[r];
+  h+='<div class="room"><div class="spread"><h4>'+esc(r)+'</h4><span class="pill">'+(room.photos.length)+' photo(s)</span></div>';
+  h+='<select data-edl="'+esc(r)+'" data-kind="'+kind+'" data-id="'+x.id+'" data-field="etat">';
+  ['Neuf','Bon','Moyen','Mauvais'].forEach(function(v){h+='<option'+(room.etat===v?' selected':'')+'>'+v+'</option>';});
+  h+='</select>';
+  h+='<textarea data-edl="'+esc(r)+'" data-kind="'+kind+'" data-id="'+x.id+'" data-field="notes" placeholder="Observations : traces, rayures, équipements présents...">'+esc(room.notes)+'</textarea>';
+  h+='<div class="photos">';
+  room.photos.forEach(function(u,i){h+='<div class="photo"><img src="'+u+'" alt=""><button data-act="del-photo" data-id="'+x.id+'" data-kind="'+kind+'" data-room="'+esc(r)+'" data-i="'+i+'">×</button></div>';});
+  h+='</div>';
+  h+='<label class="btn sm" style="margin-top:8px">Ajouter des photos<input type="file" accept="image/*" multiple data-id="'+x.id+'" data-kind="'+kind+'" data-room="'+esc(r)+'" class="photoInput" style="display:none"></label>';
+  h+='</div>';
+ });
+ h+='</div>';
+ h+='<div class="row" style="margin-top:16px"><button class="btn primary" data-act="print-edl" data-id="'+x.id+'" data-kind="'+kind+'">Imprimer l\'état des lieux</button><button class="btn" data-act="mark-edl" data-id="'+x.id+'" data-kind="'+kind+'">Marquer comme fait</button></div>';
+ return h;
+}
+function edlHTML(x,kind){
+ var st=x.edl&&x.edl[kind]?x.edl[kind]:{rooms:{}};
+ var b=getBien(x.bienId);
+ var h='<div class="doc"><h2>ÉTAT DES LIEUX '+(kind==='entree'?'D\'ENTRÉE':'DE SORTIE')+'</h2>';
+ h+='<div style="text-align:center;font-size:11.5px;margin-bottom:10px">'+esc(b?b.nom:'')+' — '+fmtDS(todayISO())+'</div>';
+ h+='<p><b>Propriétaire</b> : '+esc(D().proprietaire.nom||'')+' · <b>Locataire</b> : '+esc(dossierTitle(x))+'</p>';
+ h+='<p><b>Logement</b> : '+esc(b?b.nom:'')+(b&&b.adresse?' — '+esc(b.adresse):'')+'</p>';
+ h+='<table><tr><th>Pièce</th><th>État</th><th>Observations</th></tr>';
+ Object.keys(st.rooms||{}).forEach(function(r){
+  var room=st.rooms[r];
+  h+='<tr><td><b>'+esc(r)+'</b></td><td>'+esc(room.etat||'')+'</td><td>'+nl2br(room.notes||'')+'</td></tr>';
+ });
+ h+='</table>';
+ Object.keys(st.rooms||{}).forEach(function(r){
+  var room=st.rooms[r];
+  if(room.photos&&room.photos.length){
+   h+='<h3>Photos — '+esc(r)+'</h3><div style="display:flex;flex-wrap:wrap;gap:6px">';
+   room.photos.forEach(function(u){h+='<img src="'+u+'" style="width:31%;border:1px solid #ddd;border-radius:4px">';});
+   h+='</div>';
+  }
+ });
+ h+='<div class="sign"><div>Le propriétaire</div><div>Le locataire</div></div>';
+ h+='<p class="note">Photos prises le '+fmtDS(todayISO())+'.</p></div>';
+ return h;
+}
+
+function paidKey(x){
+ if(x.type==='sejour')return 'sejour';
+ return todayISO().slice(0,7);
+}
+function quittanceHTML(x,mk){
+ var b=getBien(x.bienId);var p=D().proprietaire;
+ var h='<div class="doc"><h2>QUITTANCE DE LOYER</h2>';
+ h+='<div style="text-align:center;font-size:11.5px;margin-bottom:10px">'+cap(monthKeyLabel(mk))+'</div>';
+ h+='<p><b>Propriétaire</b> : '+esc(p.nom||'')+' — '+esc(p.adresse||'')+'<br><b>Locataire</b> : '+esc(dossierTitle(x))+'<br><b>Logement</b> : '+esc(b?b.nom:'')+(b&&b.adresse?' — '+esc(b.adresse):'')+'</p>';
+ h+='<table><tr><th>Désignation</th><th style="text-align:right">Montant</th></tr>';
+ h+='<tr><td>Loyer hors charges</td><td style="text-align:right">'+eur(num(x.loyer))+'</td></tr>';
+ h+='<tr><td>Provisions sur charges</td><td style="text-align:right">'+eur(num(x.charges))+'</td></tr>';
+ h+='<tr><td><b>Total</b></td><td style="text-align:right"><b>'+eur(monthlyAmount(x))+'</b></td></tr></table>';
+ h+='<p>Je soussigné(e) '+esc(p.nom||'')+', propriétaire du logement désigné ci-dessus, reconnais avoir reçu de '+esc(dossierTitle(x))+' la somme de <b>'+eur(monthlyAmount(x))+'</b> au titre du loyer et des charges du mois de '+monthKeyLabel(mk)+', et lui en donne quittance, sous réserve de tous mes droits.</p>';
+ h+='<p>Cette quittance ne libère pas le locataire des sommes qui pourraient rester dues au titre des périodes antérieures.</p>';
+ h+='<div class="sign"><div>Fait à '+esc(p.ville||'')+', le '+fmtDS(todayISO())+'</div><div>Le propriétaire</div></div></div>';
+ return h;
+}
+function recuHTML(x){
+ var b=getBien(x.bienId);var p=D().proprietaire;
+ var h='<div class="doc"><h2>REÇU DE PAIEMENT</h2><div style="text-align:center;font-size:11.5px;margin-bottom:10px">Location saisonnière</div>';
+ h+='<p><b>Propriétaire</b> : '+esc(p.nom||'')+'<br><b>Locataire</b> : '+esc(dossierTitle(x))+'<br><b>Logement</b> : '+esc(b?b.nom:'')+'<br><b>Séjour</b> : du '+fmtD(x.debut)+' au '+fmtD(x.fin)+'</p>';
+ h+='<p>Reçu la somme de <b>'+eur(totalSejour(x))+'</b> au titre du séjour ci-dessus, charges et consommations courantes comprises.</p>';
+ if(num(x.depot))h+='<p>Reçu également un dépôt de garantie de <b>'+eur(num(x.depot))+'</b>, restituable dans les sept jours suivant le départ après état des lieux de sortie.</p>';
+ h+='<div class="sign"><div>Fait à '+esc(p.ville||'')+', le '+fmtDS(todayISO())+'</div><div>Le propriétaire</div></div></div>';
+ return h;
+}
+
+function viewQuittances(id){
+ var x=getDossier(id);if(!x)return '<div class="card">Locataire introuvable.</div>';
+ var h='<button class="btn ghost sm" data-act="open-dossier" data-id="'+x.id+'">← '+esc(dossierTitle(x))+'</button>';
+ h+='<h1>'+(x.type==='sejour'?'Reçu de séjour':'Loyers et quittances')+'</h1>';
+ if(x.type==='sejour'){
+  var paid=!!(x.paiements&&x.paiements.sejour&&x.paiements.sejour.paid);
+  h+='<div class="card"><div class="spread"><div><h3>Séjour du '+fmtDS(x.debut)+' au '+fmtDS(x.fin)+'</h3><div class="muted">'+eur(totalSejour(x))+'</div></div>';
+  h+='<span class="badge '+(paid?'ok':'warn')+'">'+(paid?'Payé':'À encaisser')+'</span></div>';
+  h+='<div class="row" style="margin-top:12px"><button class="btn sm '+(paid?'':'primary')+'" data-act="toggle-pay" data-id="'+x.id+'" data-key="sejour">'+(paid?'Marquer non payé':'Marquer payé')+'</button>';
+  if(paid)h+='<button class="btn sm" data-act="print-recu" data-id="'+x.id+'">Imprimer le reçu</button>';
+  h+='</div></div>';
+  return h;
+ }
+ var months=monthsBetween(x.debut,x.fin);
+ h+='<p class="muted">Cochez au fur et à mesure des encaissements : la quittance devient imprimable.</p>';
+ h+='<div class="card"><div class="tbl-wrap"><table><tr><th>Mois</th><th>Montant</th><th>Statut</th><th></th></tr>';
+ months.forEach(function(mk){
+  var p=x.paiements&&x.paiements[mk];
+  var paid=p&&p.paid;
+  h+='<tr><td>'+cap(monthKeyLabel(mk))+'</td><td>'+eur(monthlyAmount(x))+'</td><td><span class="badge '+(paid?'ok':'warn')+'">'+(paid?'Payé':'En attente')+'</span></td><td style="text-align:right;white-space:nowrap"><button class="btn sm '+(paid?'ghost':'primary')+'" data-act="toggle-pay" data-id="'+x.id+'" data-key="'+mk+'">'+(paid?'Annuler':'Payé')+'</button>';
+  if(paid)h+=' <button class="btn sm" data-act="print-quittance" data-id="'+x.id+'" data-key="'+mk+'">Quittance</button>';
+  h+='</td></tr>';
+ });
+ h+='</table></div></div>';
+ return h;
+}
+function viewRevenus(){
+ var y=todayISO().slice(0,4);
+ var rows=[];var tot=0,enc=0;
+ D().dossiers.forEach(function(x){
+  var b=getBien(x.bienId);
+  if(x.type==='sejour'){
+   if(x.debut&&x.debut.slice(0,4)===y){var amt=totalSejour(x);var pd=!!(x.paiements&&x.paiements.sejour&&x.paiements.sejour.paid);rows.push({b:b?b.nom:'—',n:dossierTitle(x),p:'Séjour du '+fmtDS(x.debut)+' au '+fmtDS(x.fin),m:amt,paid:pd});tot+=amt;if(pd)enc+=amt;}
+  }else{
+   monthsBetween(x.debut,x.fin).forEach(function(mk){
+    if(mk.slice(0,4)!==y)return;
+    var amt=monthlyAmount(x);var p=x.paiements&&x.paiements[mk];var pd=p&&p.paid;
+    rows.push({b:b?b.nom:'—',n:dossierTitle(x),p:cap(monthKeyLabel(mk)),m:amt,paid:pd});tot+=amt;if(pd)enc+=amt;
+   });
+  }
+ });
+ var h='<h1>Revenus '+y+'</h1>';
+ h+='<div class="grid three" style="margin-bottom:16px"><div class="kpi"><span>Encaissé</span><b>'+eur(enc)+'</b></div><div class="kpi"><span>Attendu</span><b>'+eur(tot)+'</b></div><div class="kpi"><span>Reste à percevoir</span><b>'+eur(tot-enc)+'</b></div></div>';
+ if(!rows.length){h+='<div class="card empty">Aucun loyer enregistré sur '+y+'.</div>';return h;}
+ rows.sort(function(a,b){return a.b<b.b?-1:1;});
+ h+='<div class="card"><div class="tbl-wrap"><table><tr><th>Logement</th><th>Locataire</th><th>Période</th><th>Montant</th><th></th></tr>';
+ rows.forEach(function(r){h+='<tr><td>'+esc(r.b)+'</td><td>'+esc(r.n)+'</td><td>'+esc(r.p)+'</td><td>'+eur(r.m)+'</td><td><span class="badge '+(r.paid?'ok':'warn')+'">'+(r.paid?'Payé':'Attente')+'</span></td></tr>';});
+ h+='</table></div></div>';
+ h+='<p class="muted">Les montants se pointent depuis la fiche du locataire, onglet « Loyers et quittances ».</p>';
+ return h;
+}
+function viewReglages(){
+ var p=D().proprietaire;
+ var h='<h1>Réglages</h1>';
+ h+='<div class="card"><h3>Vos coordonnées</h3><p class="muted">Elles apparaissent sur les contrats et les quittances.</p>';
+ h+='<form data-form="proprietaire">';
+ h+='<label>Nom et prénom</label><input name="nom" value="'+esc(p.nom)+'">';
+ h+='<label>Adresse</label><input name="adresse" value="'+esc(p.adresse)+'">';
+ h+='<div class="field-row two"><div><label>Ville</label><input name="ville" value="'+esc(p.ville)+'"></div><div><label>Téléphone</label><input name="tel" value="'+esc(p.tel)+'"></div></div>';
+ h+='<label>E-mail</label><input name="email" type="email" value="'+esc(p.email)+'">';
+ h+='<label>IBAN (facultatif, pour les appels de loyer)</label><input name="iban" value="'+esc(p.iban)+'">';
+ h+='<button class="btn primary" type="submit">Enregistrer</button></form></div>';
+ h+='<div class="card"><h3>Sauvegarde</h3><p class="muted">Vos données restent dans ce navigateur, sur cet appareil. Exportez régulièrement : un fichier suffit à tout restaurer.</p>';
+ h+='<div class="row"><button class="btn" data-act="export">Exporter une sauvegarde</button><button class="btn" data-act="import">Importer</button></div>';
+ h+='<input type="file" id="importFile" accept="application/json,.json" style="display:none"></div>';
+ h+='<div class="card"><h3>Remise à zéro</h3><p class="muted">Supprime locataires, états des lieux et paiements sur cet appareil.</p><button class="btn danger sm" data-act="reset">Tout effacer</button></div>';
+ h+='<div class="card"><h3>À propos</h3><p class="muted">Gestionnaire local : aucune donnée n\'est envoyée sur internet. Les modèles de contrats sont indicatifs et doivent être relus avant signature.</p></div>';
+ return h;
+}
+
+function compressImage(file,cb){
+ var fr=new FileReader();
+ fr.onload=function(){
+  var img=new Image();
+  img.onload=function(){
+   var max=1100,w=img.width,hgt=img.height;
+   if(w>max){hgt=Math.round(hgt*max/w);w=max;}
+   var c=document.createElement('canvas');c.width=w;c.height=hgt;
+   var ctx=c.getContext('2d');ctx.drawImage(img,0,0,w,hgt);
+   cb(c.toDataURL('image/jpeg',0.62));
+  };
+  img.onerror=function(){cb(null);};
+  img.src=fr.result;
+ };
+ fr.onerror=function(){cb(null);};
+ fr.readAsDataURL(file);
+}
+function addPhotos(files,id,kind,room){
+ var x=getDossier(id);if(!x)return;
+ var st=edlData(x,kind);
+ if(!st.rooms[room])st.rooms[room]={etat:'Bon',notes:'',photos:[]};
+ var list=Array.prototype.slice.call(files);
+ var i=0;
+ function next(){
+  if(i>=list.length){save();render();return;}
+  compressImage(list[i],function(u){
+   if(u)st.rooms[room].photos.push(u);
+   i++;next();
+  });
+ }
+ next();
+}
+
+document.addEventListener('click',function(e){
+ var el=e.target.closest('[data-act]');
+ if(!el)return;
+ var act=el.getAttribute('data-act');
+ var id=el.getAttribute('data-id');
+ var x=id?getDossier(id):null;
+ if(act==='close-modal'){closeModal();return;}
+ if(act==='tab'){go(el.getAttribute('data-tab'));return;}
+ if(act==='new-dossier'){openModal(dossierForm('',el.getAttribute('data-bien')));return;}
+ if(act==='edit-bien'){openModal(bienForm(el.getAttribute('data-id')));return;}
+ if(act==='del-bien'){if(confirm('Supprimer ce bien ? Les dossiers liés resteront, sans logement.')){D().biens=D().biens.filter(function(b){return b.id!==el.getAttribute('data-id');});save();closeModal();render();}return;}
+ if(act==='open-dossier'){openRoute({name:'dossier',id:id});return;}
+ if(act==='edit-dossier'){openModal(dossierForm(id));return;}
+ if(act==='del-dossier'){if(confirm('Supprimer définitivement ce locataire et ses états des lieux ?')){D().dossiers=D().dossiers.filter(function(d){return d.id!==id;});save();closeModal();go('dossiers');}return;}
+ if(act==='close-dossier'){if(confirm('Clôturer ce dossier ? Il restera consultable dans les archives.')){x.statut='clos';save();render();}return;}
+ if(act==='contrat'){if(x){x.contratOk=true;save();}openRoute({name:'contrat',id:id});return;}
+ if(act==='edl'){openRoute({name:'edl',id:id,kind:el.getAttribute('data-kind')});return;}
+ if(act==='quittances'){openRoute({name:'quittances',id:id});return;}
+ if(act==='print-contrat'){if(x){x.contratOk=true;save();printHTML(contractHTML(x));}return;}
+ if(act==='copy-contrat'){var w=document.getElementById('docWrap');if(w&&navigator.clipboard){navigator.clipboard.writeText(w.innerText).then(function(){alert('Contrat copié.');},function(){alert('Copie impossible : utilisez Imprimer / PDF.');});}if(x){x.contratOk=true;save();}return;}
+ if(act==='print-edl'){if(x)printHTML(edlHTML(x,el.getAttribute('data-kind')));return;}
+ if(act==='mark-edl'){if(x){var k=el.getAttribute('data-kind');if(k==='entree'){x.edlEntreeFaite=true;x.edlEntreeDate=todayISO();}else{x.edlSortieFaite=true;x.edlSortieDate=todayISO();}save();render();}return;}
+ if(act==='del-photo'){if(x){var kind=el.getAttribute('data-kind'),room=el.getAttribute('data-room'),i=Number(el.getAttribute('data-i'));var st=edlData(x,kind);if(st.rooms[room]&&st.rooms[room].photos){st.rooms[room].photos.splice(i,1);save();render();}}return;}
+ if(act==='toggle-pay'){if(x){var key=el.getAttribute('data-key');if(!x.paiements)x.paiements={};var cur=x.paiements[key]||{};cur.paid=!cur.paid;cur.at=cur.paid?todayISO():null;x.paiements[key]=cur;save();render();}return;}
+ if(act==='print-quittance'){if(x)printHTML(quittanceHTML(x,el.getAttribute('data-key')));return;}
+ if(act==='print-recu'){if(x)printHTML(recuHTML(x));return;}
+ if(act==='export'){var blob=new Blob([JSON.stringify(D(),null,1)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gestionnaire-locatif-'+todayISO()+'.json';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);return;}
+ if(act==='import'){var f=document.getElementById('importFile');if(f)f.click();return;}
+ if(act==='reset'){if(confirm('Effacer toutes les données de cet appareil ?')){localStorage.removeItem(KEY);state.data=defaultData();save();go('dash');}return;}
+});
+
+document.addEventListener('submit',function(e){
+ var f=e.target.closest('form[data-form]');if(!f)return;
+ e.preventDefault();
+ var fd=new FormData(f);
+ if(f.getAttribute('data-form')==='bien'){
+  var id=fd.get('id');
+  var obj=id?getBien(id):null;
+  if(!obj){obj={id:uid()};D().biens.push(obj);}
+  obj.nom=(fd.get('nom')||'').trim();
+  obj.adresse=(fd.get('adresse')||'').trim();
+  obj.type=(fd.get('type')||'').trim();
+  obj.surface=(fd.get('surface')||'').trim();
+  obj.loyerMois=num(fd.get('loyerMois'));
+  obj.charges=num(fd.get('charges'));
+  obj.prixNuit=num(fd.get('prixNuit'));
+  obj.caution=num(fd.get('caution'));
+  obj.notes=(fd.get('notes')||'').trim();
+  save();closeModal();render();return;
+ }
+ if(f.getAttribute('data-form')==='proprietaire'){
+  var p=D().proprietaire;
+  p.nom=(fd.get('nom')||'').trim();p.adresse=(fd.get('adresse')||'').trim();p.ville=(fd.get('ville')||'').trim();
+  p.tel=(fd.get('tel')||'').trim();p.email=(fd.get('email')||'').trim();p.iban=(fd.get('iban')||'').trim();
+  save();render();alert('Coordonnées enregistrées.');return;
+ }
+ if(f.getAttribute('data-form')==='dossier'){
+  var did=fd.get('id');
+  var d=did?getDossier(did):null;
+  if(!d){d={id:uid(),paiements:{},edl:{}};D().dossiers.push(d);}
+  d.bienId=fd.get('bienId');
+  d.nom=(fd.get('nom')||'').trim();
+  d.prenom=(fd.get('prenom')||'').trim();
+  d.email=(fd.get('email')||'').trim();
+  d.tel=(fd.get('tel')||'').trim();
+  d.adresse=(fd.get('adresse')||'').trim();
+  d.debut=fd.get('debut')||'';
+  d.fin=fd.get('fin')||'';
+  var tp=fd.get('type')||'';
+  d.type=tp||computeType(d.debut,d.fin);
+  d.loyer=num(fd.get('loyer'));
+  d.charges=num(fd.get('charges'));
+  d.depot=num(fd.get('depot'));
+  d.occupants=fd.get('occupants')||1;
+  d.motif=fd.get('motif')||'';
+  d.assurance=fd.get('assurance')||'';
+  d.notes=(fd.get('notes')||'').trim();
+  if(d.type==='mobilite')d.depot=0;
+  save();closeModal();openRoute({name:'dossier',id:d.id});return;
+ }
+});
+
+document.addEventListener('change',function(e){
+ var el=e.target;
+ if(el.classList&&el.classList.contains('photoInput')){
+  if(el.files&&el.files.length)addPhotos(el.files,el.getAttribute('data-id'),el.getAttribute('data-kind'),el.getAttribute('data-room'));
+  return;
+ }
+ if(el.hasAttribute&&el.hasAttribute('data-edl')){
+  var x=getDossier(el.getAttribute('data-id'));if(!x)return;
+  var st=edlData(x,el.getAttribute('data-kind'));
+  var room=el.getAttribute('data-edl');
+  if(!st.rooms[room])st.rooms[room]={etat:'Bon',notes:'',photos:[]};
+  st.rooms[room][el.getAttribute('data-field')]=el.value;
+  save();return;
+ }
+ if(el.id==='importFile'){
+  var file=el.files&&el.files[0];if(!file)return;
+  var r=new FileReader();
+  r.onload=function(){try{var obj=JSON.parse(r.result);state.data=mergeDefaults(obj);save();go('dash');alert('Sauvegarde restaurée.');}catch(err){alert('Fichier illisible.');}};
+  r.readAsText(file);return;
+ }
+ if(el.name==='bienId'||el.name==='debut'||el.name==='fin'){
+  var form=el.closest('form');if(!form)return;
+  var sel=form.querySelector('select[name="bienId"]');
+  var b=sel?getBien(sel.value):null;
+  var deb=form.querySelector('input[name="debut"]');
+  var fin=form.querySelector('input[name="fin"]');
+  var hint=form.querySelector('#typeHint');
+  var loyer=form.querySelector('input[name="loyer"]');
+  var depot=form.querySelector('input[name="depot"]');
+  var typeSel=form.querySelector('#typeSelect');
+  var t=computeType(deb?deb.value:'',fin?fin.value:'');
+  if(hint){
+   var n=(deb&&fin&&deb.value&&fin.value)?daysBetween(deb.value,fin.value):0;
+   var lab=typeLabel(t);
+   var why=t==='sejour'?'moins de 32 nuits : contrat de séjour':(t==='mobilite'?'de 1 à 10 mois : bail mobilité, sans dépôt de garantie':'plus de 10 mois : bail meublé d\'un an');
+   hint.innerHTML=(n>0?'<b>'+n+' jours</b> → '+lab+' ('+why+')':'Renseignez les dates pour connaître le contrat applicable.');
+  }
+  if(typeSel&&!typeSel.value){
+   if(b&&loyer&&!loyer.value&&t==='sejour'&&deb&&fin&&deb.value&&fin.value)loyer.value=Math.round(daysBetween(deb.value,fin.value)*num(b.prixNuit));
+   else if(b&&loyer&&!loyer.value&&b.loyerMois)loyer.value=b.loyerMois;
+   if(b&&depot&&!depot.value)depot.value=t==='mobilite'?0:num(b.caution);
+  }
+ }
+});
+
+document.querySelectorAll('#tabs button').forEach(function(b){
+ b.addEventListener('click',function(){go(b.getAttribute('data-tab'));});
+});
+document.getElementById('modal').addEventListener('click',function(e){if(e.target.id==='modal')closeModal();});
+
+load();
+render();
+})();
+
+</script>
+</body>
+</html>
