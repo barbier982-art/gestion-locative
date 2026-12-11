@@ -164,7 +164,7 @@ function getBien(id){var a=D().biens.filter(function(b){return b.id===id;});retu
 function getDossier(id){var a=D().dossiers.filter(function(x){return x.id===id;});return a.length?a[0]:null;}
 function typeLabel(t){return t==='sejour'?'Séjour courte durée':(t==='mobilite'?'Bail mobilité':(t==='meuble'?'Bail meublé':'—'));}
 function typeShort(t){return t==='sejour'?'Séjour':(t==='mobilite'?'Mobilité':(t==='meuble'?'Meublé':'—'));}
-function computeType(d,f){var n=daysBetween(d,f);if(!(n>0))return 'sejour';if(n<=31)return 'sejour';if(n<=304)return 'mobilite';return 'meuble';}
+function computeType(d,f){var n=daysBetween(d,f);if(!(n>0))return 'sejour';if(n<=21)return 'sejour';if(n<=304)return 'mobilite';return 'meuble';}
 function isActive(x){var t=todayISO();return !!x.debut && x.debut<=t && (!x.fin||x.fin>=t) && x.statut!=='clos';}
 function monthlyAmount(x){return num(x.loyer)+num(x.charges);}
 function totalSejour(x){return num(x.loyer);}
@@ -766,7 +766,7 @@ document.addEventListener('change',function(e){
   if(hint){
    var n=(deb&&fin&&deb.value&&fin.value)?daysBetween(deb.value,fin.value):0;
    var lab=typeLabel(t);
-   var why=t==='sejour'?'moins de 32 nuits : contrat de séjour':(t==='mobilite'?'de 1 à 10 mois : bail mobilité, sans dépôt de garantie':'plus de 10 mois : bail meublé d\'un an');
+   var why=t==='sejour'?'jusqu\'à 3 semaines : contrat de séjour':(t==='mobilite'?'de 1 à 10 mois : bail mobilité, sans dépôt de garantie':'plus de 10 mois : bail meublé d\'un an');
    hint.innerHTML=(n>0?'<b>'+n+' jours</b> → '+lab+' ('+why+')':'Renseignez les dates pour connaître le contrat applicable.');
   }
   if(typeSel&&!typeSel.value){
